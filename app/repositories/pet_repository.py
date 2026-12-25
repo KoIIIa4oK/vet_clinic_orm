@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Pet
+from app.models import Appointment, MedicalRecord, Pet
 
 
 class PetRepository:
@@ -32,6 +32,23 @@ class PetRepository:
     def get_by_species(self, species: str) -> list[Pet]:
         stmt = select(Pet).where(Pet.species == species)
         return list(self.session.scalars(stmt).all())
+
+    def get_filtered(
+        self,
+        owner_id: int | None = None,
+        species: str | None = None,
+        search: str | None = None,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> list[Pet]:
+        stmt = select(Pet).order_by(Pet.id)
+        if owner_id is not None:
+            stmt = stmt.where(Pet.owner_id == owner_id)
+        if species:
+            stmt = stmt.where(Pet.species == species)
+        if search:
+            stmt = stmt.where(Pet.name.ilike(f"%{search.strip()}%"))
+        return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
 
     def add(
         self,
@@ -72,3 +89,12 @@ class PetRepository:
         self.session.delete(pet)
         self.session.commit()
         return True
+
+    def has_related_records(self, pet_id: int) -> bool:
+        appointment = self.session.scalar(
+            select(Appointment.id).where(Appointment.pet_id == pet_id).limit(1)
+        )
+        record = self.session.scalar(
+            select(MedicalRecord.id).where(MedicalRecord.pet_id == pet_id).limit(1)
+        )
+        return appointment is not None or record is not None

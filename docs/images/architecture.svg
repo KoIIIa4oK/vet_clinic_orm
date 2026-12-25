@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1080" viewBox="0 0 1760 1080">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#4B5563"/>
+  </marker>
+  <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#2A7F8F"/>
+  </marker>
+  <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+    <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.08"/>
+  </filter>
+</defs>
+<rect width="1760" height="1080" fill="#FFFFFF"/>
+<text x="40" y="48" font-family="Segoe UI, Arial, sans-serif" font-size="32" font-weight="800" fill="#101828" text-anchor="start" font-style="normal">Послойная модель архитектуры Vet Clinic API</text>
+<text x="40" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="500" fill="#5A6475" text-anchor="start" font-style="normal">REST-сервис ветеринарной клиники · FastAPI + Pydantic + SQLAlchemy + SQLite</text>
+<rect x="40" y="106" width="980" height="92" rx="14" fill="#EAF2FB" stroke="#5B84B8" stroke-width="2.2" opacity="1"/>
+<rect x="40" y="106" width="10" height="92" rx="5" fill="#3F6FA8" stroke="#3F6FA8" stroke-width="0" opacity="1"/>
+<circle cx="86" cy="140" r="18" fill="#3F6FA8"/>
+<text x="86" y="146" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-style="normal">1</text>
+<text x="116" y="147" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#16202C" text-anchor="start" font-style="normal">Клиентский слой</text>
+<rect x="763.11" y="121" width="236.89" height="28" rx="14" fill="#FFFFFF" stroke="#5B84B8" stroke-width="1.4" opacity="1"/>
+<text x="774.11" y="141" font-family="Consolas, 'Segoe UI', monospace" font-size="13" font-weight="600" fill="#1B2430" text-anchor="start" font-style="normal">HTTP/1.1 · JSON · OpenAPI 3.1</text>
+<text x="74" y="178" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">Postman (коллекция запросов)   ·   Swagger UI / ReDoc   ·   будущий React-фронтенд</text>
+<line x1="530" y1="200" x2="530" y2="229" stroke="#4B5563" stroke-width="2.6" marker-end="url(#arrow)"/>
+<text x="546" y="224.0" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#4B5563" text-anchor="start" font-style="normal">HTTP-запрос / JSON-ответ</text>
+<rect x="40" y="238" width="980" height="118" rx="14" fill="#E4EDFC" stroke="#3E63A8" stroke-width="2.2" opacity="1"/>
+<rect x="40" y="238" width="10" height="118" rx="5" fill="#2F5597" stroke="#2F5597" stroke-width="0" opacity="1"/>
+<circle cx="86" cy="272" r="18" fill="#2F5597"/>
+<text x="86" y="278" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-style="normal">2</text>
+<text x="116" y="279" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#16202C" text-anchor="start" font-style="normal">Слой контроллеров (API)</text>
+<rect x="681.6" y="253" width="318.4" height="28" rx="14" fill="#FFFFFF" stroke="#3E63A8" stroke-width="1.4" opacity="1"/>
+<text x="692.6" y="273" font-family="Consolas, 'Segoe UI', monospace" font-size="13" font-weight="600" fill="#1B2430" text-anchor="start" font-style="normal">FastAPI 0.168 · Starlette · Uvicorn 0.58</text>
+<text x="74" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">app/controllers/*.py — 7 роутеров: владельцы, питомцы, сотрудники, приёмы,</text>
+<text x="74" y="334" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">медицинские карты, склад, зарплата;   app/main.py — /health, /docs, /redoc</text>
+<line x1="530" y1="358" x2="530" y2="387" stroke="#4B5563" stroke-width="2.6" marker-end="url(#arrow)"/>
+<text x="546" y="382.0" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#4B5563" text-anchor="start" font-style="normal">вызов сервиса (сессия через Depends(get_db))</text>
+<rect x="40" y="396" width="980" height="158" rx="14" fill="#E8F5EC" stroke="#3C8A5B" stroke-width="2.2" opacity="1"/>
+<rect x="40" y="396" width="10" height="158" rx="5" fill="#2E7D4F" stroke="#2E7D4F" stroke-width="0" opacity="1"/>
+<circle cx="86" cy="430" r="18" fill="#2E7D4F"/>
+<text x="86" y="436" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-style="normal">3</text>
+<text x="116" y="437" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#16202C" text-anchor="start" font-style="normal">Слой бизнес-логики (сервисы)</text>
+<rect x="896.49" y="411" width="103.50999999999999" height="28" rx="14" fill="#FFFFFF" stroke="#3C8A5B" stroke-width="1.4" opacity="1"/>
+<text x="907.49" y="431" font-family="Consolas, 'Segoe UI', monospace" font-size="13" font-weight="600" fill="#1B2430" text-anchor="start" font-style="normal">Python 3.14</text>
+<text x="74" y="468" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">OwnerService · PetService · EmployeeService · AppointmentService</text>
+<text x="74" y="492" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">MedicalRecordService · SupplyService · PayrollService</text>
+<text x="74" y="516" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">Бизнес-правила: пересечение приёмов, статусы, остатки склада, расчёт зарплаты</text>
+<text x="74" y="540" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">Исключения: NotFoundError 404 · ConflictError 409 · BusinessRuleError 400</text>
+<line x1="530" y1="556" x2="530" y2="585" stroke="#4B5563" stroke-width="2.6" marker-end="url(#arrow)"/>
+<text x="546" y="580.0" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#4B5563" text-anchor="start" font-style="normal">CRUD и запросы через репозитории</text>
+<rect x="40" y="594" width="980" height="134" rx="14" fill="#FFF4E3" stroke="#C07A15" stroke-width="2.2" opacity="1"/>
+<rect x="40" y="594" width="10" height="134" rx="5" fill="#B26A00" stroke="#B26A00" stroke-width="0" opacity="1"/>
+<circle cx="86" cy="628" r="18" fill="#B26A00"/>
+<text x="86" y="634" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-style="normal">4</text>
+<text x="116" y="635" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#16202C" text-anchor="start" font-style="normal">Слой доступа к данным (репозитории)</text>
+<rect x="844.62" y="609" width="155.38" height="28" rx="14" fill="#FFFFFF" stroke="#C07A15" stroke-width="1.4" opacity="1"/>
+<text x="855.62" y="629" font-family="Consolas, 'Segoe UI', monospace" font-size="13" font-weight="600" fill="#1B2430" text-anchor="start" font-style="normal">SQLAlchemy 2.1 ORM</text>
+<text x="74" y="666" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">OwnerRepository · PetRepository · EmployeeRepository · AppointmentRepository</text>
+<text x="74" y="690" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">MedicalRecordRepository · SupplyRepository · PayrollRepository</text>
+<text x="74" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">select(), фильтры, пагинация, commit / refresh, транзакции сессии</text>
+<line x1="530" y1="730" x2="530" y2="759" stroke="#4B5563" stroke-width="2.6" marker-end="url(#arrow)"/>
+<text x="546" y="754.0" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#4B5563" text-anchor="start" font-style="normal">SQLAlchemy ORM / SQL-запросы</text>
+<rect x="40" y="768" width="980" height="112" rx="14" fill="#F1ECF9" stroke="#7B5AA6" stroke-width="2.2" opacity="1"/>
+<rect x="40" y="768" width="10" height="112" rx="5" fill="#6A4C93" stroke="#6A4C93" stroke-width="0" opacity="1"/>
+<circle cx="86" cy="802" r="18" fill="#6A4C93"/>
+<text x="86" y="808" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" font-style="normal">5</text>
+<text x="116" y="809" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="#16202C" text-anchor="start" font-style="normal">Слой хранения данных</text>
+<rect x="822.39" y="783" width="177.60999999999999" height="28" rx="14" fill="#FFFFFF" stroke="#7B5AA6" stroke-width="1.4" opacity="1"/>
+<text x="833.39" y="803" font-family="Consolas, 'Segoe UI', monospace" font-size="13" font-weight="600" fill="#1B2430" text-anchor="start" font-style="normal">SQLite · Alembic 1.20</text>
+<text x="74" y="840" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">vet_clinic.db — 8 таблиц: owners, pets, employees, appointments, medical_records,</text>
+<text x="74" y="864" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="400" fill="#243040" text-anchor="start" font-style="normal">supplies, supply_movements, payrolls;   migrations/ — история схемы БД</text>
+<rect x="1050" y="356" width="260" height="356" rx="14" fill="#E8F6F8" stroke="#2A7F8F" stroke-width="2.2" stroke-dasharray="7 5" opacity="1"/>
+<text x="1068" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#123E46" text-anchor="start" font-style="normal">Слой схем (DTO)</text>
+<text x="1068" y="414" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#1F6F7D" text-anchor="start" font-style="normal">Pydantic 2.14 · DTO и валидация</text>
+<text x="1068" y="438" font-family="Consolas, 'Segoe UI', monospace" font-size="15" font-weight="600" fill="#173F48" text-anchor="start" font-style="normal">app/schemas/*.py</text>
+<text x="1068" y="458" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">OwnerCreate / OwnerRead</text>
+<text x="1068" y="478" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">PetCreate / PetUpdate / PetRead</text>
+<text x="1068" y="498" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">EmployeeCreate / EmployeeRead</text>
+<text x="1068" y="518" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">AppointmentCreate / Read</text>
+<text x="1068" y="538" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">AppointmentStatusUpdate</text>
+<text x="1068" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">MedicalRecordCreate / Read</text>
+<text x="1068" y="578" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">SupplyCreate / SupplyRead</text>
+<text x="1068" y="598" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">PayrollCreate / PayrollRead</text>
+<text x="1068" y="618" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">from_attributes=True</text>
+<text x="1068" y="638" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">Валидация полей, дат, форматов;</text>
+<text x="1068" y="658" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#173F48" text-anchor="start" font-style="normal">DTO запросов и ответов, 422</text>
+<line x1="1020" y1="416" x2="1042" y2="416" stroke="#2A7F8F" stroke-width="2.4" marker-end="url(#arrowBlue)"/>
+<text x="1022" y="403" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1F6F7D" text-anchor="start" font-style="normal">DTO</text>
+<line x1="1020" y1="640" x2="1042" y2="640" stroke="#2A7F8F" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#arrowBlue)"/>
+<text x="1022" y="627" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1F6F7D" text-anchor="start" font-style="normal">DTO</text>
+<rect x="1340" y="106" width="380" height="886" rx="14" fill="#F8FAFC" stroke="#7C8798" stroke-width="2.2" stroke-dasharray="3 5" opacity="1"/>
+<text x="1358" y="144" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Сквозные механизмы</text>
+<text x="1358" y="167" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="500" fill="#5A6475" text-anchor="start" font-style="normal">действуют во всех слоях приложения</text>
+<circle cx="1364" cy="193" r="4.5" fill="#475569"/>
+<text x="1378" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Конфигурация и DI</text>
+<text x="1378" y="219.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">database.py: DATABASE_URL, engine,</text>
+<text x="1378" y="237.5" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">SessionLocal, Base</text>
+<text x="1378" y="256.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">dependencies.py: get_db() — сессия на запрос</text>
+<circle cx="1364" cy="298.5" r="4.5" fill="#475569"/>
+<text x="1378" y="303.5" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Валидация и сериализация</text>
+<text x="1378" y="324.5" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">Pydantic 2.14: схемы запросов и ответов,</text>
+<text x="1378" y="343.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">ошибка валидации → HTTP 422</text>
+<circle cx="1364" cy="385.5" r="4.5" fill="#475569"/>
+<text x="1378" y="390.5" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Обработка ошибок</text>
+<text x="1378" y="411.5" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">ServiceError → JSON {&quot;detail&quot;: ...}</text>
+<text x="1378" y="430.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">коды 400 / 404 / 409 / 422</text>
+<circle cx="1364" cy="472.5" r="4.5" fill="#475569"/>
+<text x="1378" y="477.5" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Документирование API</text>
+<text x="1378" y="498.5" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">OpenAPI 3.1: /openapi.json,</text>
+<text x="1378" y="517.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">Swagger UI /docs, ReDoc /redoc</text>
+<circle cx="1364" cy="559.5" r="4.5" fill="#475569"/>
+<text x="1378" y="564.5" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Миграции БД</text>
+<text x="1378" y="585.5" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">Alembic 1.20: alembic upgrade head /</text>
+<text x="1378" y="604.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">alembic downgrade -1</text>
+<circle cx="1364" cy="646.5" r="4.5" fill="#475569"/>
+<text x="1378" y="651.5" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Тестирование</text>
+<text x="1378" y="672.5" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">pytest 9 + TestClient — 7 API-тестов</text>
+<text x="1378" y="691.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">на SQLite в памяти</text>
+<text x="1378" y="709.5" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">Postman — коллекция из 48 запросов</text>
+<text x="1378" y="728.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">ко всем ресурсам</text>
+<circle cx="1364" cy="770.5" r="4.5" fill="#475569"/>
+<text x="1378" y="775.5" font-family="Segoe UI, Arial, sans-serif" font-size="16.5" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Логирование</text>
+<text x="1378" y="796.5" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">Uvicorn access log: метод, путь,</text>
+<text x="1378" y="815.0" font-family="Segoe UI, Arial, sans-serif" font-size="13.8" font-weight="400" fill="#3F4A5A" text-anchor="start" font-style="normal">статус и время ответа</text>
+<rect x="40" y="900" width="1680" height="122" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.6" opacity="1"/>
+<text x="60" y="928" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#1F2937" text-anchor="start" font-style="normal">Направление зависимостей и границы ответственности</text>
+<text x="60" y="954" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#334155" text-anchor="start" font-style="normal">• Зависимости направлены сверху вниз: клиент → контроллер → сервис → репозиторий → база данных; нижние слои не знают о верхних.</text>
+<text x="60" y="979" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#334155" text-anchor="start" font-style="normal">• Контроллеры отвечают только за HTTP и не содержат SQL; сервисы реализуют бизнес-логику и не зависят от FastAPI; репозитории скрывают SQLAlchemy.</text>
+<text x="60" y="1004" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="400" fill="#334155" text-anchor="start" font-style="normal">• Схемы Pydantic используются на границе API и в сервисах; сквозные механизмы (конфигурация, ошибки, документация, миграции, тесты, логи) действуют во всех слоях.</text>
+</svg>

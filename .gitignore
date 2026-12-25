@@ -13,3 +13,6 @@ __pycache__/
 # Настройки IDE
 .idea/
 .vscode/
+
+# Кэш тестов
+.pytest_cache/
