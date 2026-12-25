@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models import Supply, SupplyMovement
+from app.models import Supply
 from app.repositories import SupplyRepository
 from app.schemas.supply import SupplyCreate, SupplyMovementCreate, SupplyUpdate
 from app.services.exceptions import (
@@ -38,25 +38,15 @@ class SupplyService:
         return supply
 
     def create_supply(self, data: SupplyCreate) -> Supply:
-        supply = self.supplies.add(
+        # Начальный остаток и движение «приход» создаются в одной транзакции
+        # репозитория, сервис не работает с сессией и SQLAlchemy напрямую.
+        return self.supplies.add(
             name=data.name,
             unit=data.unit,
             quantity=data.quantity,
             min_quantity=data.min_quantity,
             price=data.price,
         )
-        if data.quantity > 0:
-            self.session.add(
-                SupplyMovement(
-                    supply_id=supply.id,
-                    movement_type="приход",
-                    quantity=data.quantity,
-                    comment="Начальный остаток",
-                )
-            )
-            self.session.commit()
-            self.session.refresh(supply)
-        return supply
 
     def update_supply(self, supply_id: int, data: SupplyUpdate) -> Supply:
         supply = self.get_supply(supply_id)

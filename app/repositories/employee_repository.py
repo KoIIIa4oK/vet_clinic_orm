@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Appointment, Employee, MedicalRecord, Payroll
@@ -22,16 +22,24 @@ class EmployeeRepository:
         search: str | None = None,
     ) -> list[Employee]:
         stmt = select(Employee).order_by(Employee.id)
-        if search:
-            pattern = f"%{search.strip()}%"
-            stmt = stmt.where(
-                or_(
-                    Employee.full_name.ilike(pattern),
-                    Employee.position.ilike(pattern),
-                    Employee.specialization.ilike(pattern),
-                )
+        needle = (search or "").strip().casefold()
+        if not needle:
+            return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+
+        # SQLite не понимает регистр кириллицы в lower()/LIKE,
+        # поэтому поиск по ФИО, должности и специализации идёт в Python.
+        employees = list(self.session.scalars(stmt).all())
+        filtered = [
+            employee
+            for employee in employees
+            if needle in employee.full_name.casefold()
+            or needle in employee.position.casefold()
+            or (
+                employee.specialization is not None
+                and needle in employee.specialization.casefold()
             )
-        return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+        ]
+        return filtered[skip:skip + limit]
 
     def add(
         self,

@@ -46,9 +46,15 @@ class PetRepository:
             stmt = stmt.where(Pet.owner_id == owner_id)
         if species:
             stmt = stmt.where(Pet.species == species)
-        if search:
-            stmt = stmt.where(Pet.name.ilike(f"%{search.strip()}%"))
-        return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+        needle = (search or "").strip().casefold()
+        if not needle:
+            return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+
+        # Регистронезависимый поиск по кириллице выполняется в Python:
+        # SQLite LIKE/lower() не меняют регистр кириллических букв.
+        pets = list(self.session.scalars(stmt).all())
+        filtered = [pet for pet in pets if needle in pet.name.casefold()]
+        return filtered[skip:skip + limit]
 
     def add(
         self,
