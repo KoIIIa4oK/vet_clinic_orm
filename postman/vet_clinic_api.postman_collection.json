@@ -154,10 +154,10 @@
                 "owners"
               ]
             },
-            "description": "Проверка уникальности телефона: ожидается 409 Conflict.",
+            "description": "Проверка нормализации и уникальности телефона: номер +7-900-111-22-33 сохранён как +79001112233, поэтому ожидается 409 Conflict.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"full_name\": \"Соколов Дмитрий Олегович\",\n  \"phone\": \"+7-900-111-22-33\"\n}",
+              "raw": "{\n  \"full_name\": \"Соколов Дмитрий Олегович\",\n  \"phone\": \"+79001112233\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -553,7 +553,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pet_id\": 1,\n  \"employee_id\": 1,\n  \"scheduled_at\": \"2026-12-28T10:00:00\",\n  \"comment\": \"Первичный осмотр\"\n}",
+              "raw": "{\n  \"pet_id\": 1,\n  \"employee_id\": 1,\n  \"scheduled_at\": \"2026-12-26T10:00:00\",\n  \"comment\": \"Первичный осмотр\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -587,7 +587,7 @@
             "description": "Ожидается 409: интервал между приёмами одного врача должен быть не менее 30 минут.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pet_id\": 1,\n  \"employee_id\": 1,\n  \"scheduled_at\": \"2026-12-28T10:20:00\",\n  \"comment\": \"Попытка записать на занятое время\"\n}",
+              "raw": "{\n  \"pet_id\": 1,\n  \"employee_id\": 1,\n  \"scheduled_at\": \"2026-12-26T10:20:00\",\n  \"comment\": \"Попытка записать на занятое время\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -643,7 +643,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"scheduled_at\": \"2026-12-28T11:00:00\"\n}",
+              "raw": "{\n  \"scheduled_at\": \"2026-12-26T11:00:00\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
