@@ -1,4 +1,6 @@
-from sqlalchemy import or_, select
+import re
+
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Owner, Pet
@@ -20,12 +22,22 @@ class OwnerRepository:
         search: str | None = None,
     ) -> list[Owner]:
         stmt = select(Owner).order_by(Owner.id)
-        if search:
-            pattern = f"%{search.strip()}%"
-            stmt = stmt.where(
-                or_(Owner.full_name.ilike(pattern), Owner.phone.ilike(pattern))
-            )
-        return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+        needle = (search or "").strip().casefold()
+        if not needle:
+            return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+
+        # SQLite lower()/LIKE не понижают регистр кириллицы, поэтому поиск
+        # по ФИО и телефону выполняется средствами Python.
+        digits = re.sub(r"\D", "", needle)
+        owners = list(self.session.scalars(stmt).all())
+        filtered = [
+            owner
+            for owner in owners
+            if needle in owner.full_name.casefold()
+            or needle in owner.phone.casefold()
+            or (bool(digits) and digits in re.sub(r"\D", "", owner.phone))
+        ]
+        return filtered[skip:skip + limit]
 
     def get_by_phone(self, phone: str) -> Owner | None:
         stmt = select(Owner).where(Owner.phone == phone)

@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -6,6 +6,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+import app.services.appointment_service as appointment_service_module
+import app.services.medical_record_service as medical_record_service_module
 from app.database import Base
 from app.dependencies import get_db
 from app.main import app
@@ -45,11 +47,33 @@ def future(days: int = 3, hour: int = 10, minutes: int = 0) -> str:
     return value.isoformat()
 
 
-def create_owner(client: TestClient, phone: str = "+7-900-111-22-33") -> dict:
+class FixedDateTime(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return cls(2026, 12, 26, 9, 0, 0)
+
+
+class FixedDate(date):
+    @classmethod
+    def today(cls):
+        return cls(2026, 12, 26)
+
+
+def fix_clock(monkeypatch) -> None:
+    """Фиксирует текущие дату и время для проверки правил по датам приёма."""
+    monkeypatch.setattr(appointment_service_module, "datetime", FixedDateTime)
+    monkeypatch.setattr(medical_record_service_module, "date", FixedDate)
+
+
+def create_owner(
+    client: TestClient,
+    full_name: str = "Иванова Анна Сергеевна",
+    phone: str = "+7-900-111-22-33",
+) -> dict:
     response = client.post(
         "/api/v1/owners",
         json={
-            "full_name": "Иванова Анна Сергеевна",
+            "full_name": full_name,
             "phone": phone,
             "address": "г. Владимир, ул. Мира, 5",
         },
@@ -117,23 +141,32 @@ def test_health_and_openapi(client: TestClient):
 
 def test_owners_crud_search_and_unique_phone(client: TestClient):
     owner = create_owner(client)
-    assert owner["full_name"] == "Иванова Анна Сергеевна"
+    assert owner["phone"] == "+79001112233"
 
+    # Тот же номер без форматирования должен считаться дубликатом.
     duplicate = client.post(
         "/api/v1/owners",
-        json={"full_name": "Другой Владелец", "phone": "+7-900-111-22-33"},
+        json={"full_name": "Другой Владелец", "phone": "+79001112233"},
     )
     assert duplicate.status_code == 409
 
     second = client.post(
         "/api/v1/owners",
-        json={"full_name": "Сидоров Пётр Иванович", "phone": "+7-900-222-33-44"},
+        json={"full_name": "Сидоров Пётр Иванович", "phone": "+7 (900) 222-33-44"},
     )
     assert second.status_code == 201
+    assert second.json()["phone"] == "+79002223344"
 
-    found = client.get("/api/v1/owners", params={"search": "Пётр"})
+    # Поиск по кириллице не зависит от регистра.
+    found = client.get("/api/v1/owners", params={"search": "пётр"})
     assert found.status_code == 200
     assert [item["id"] for item in found.json()] == [second.json()["id"]]
+
+    found_owner = client.get("/api/v1/owners", params={"search": "иванова"})
+    assert [item["id"] for item in found_owner.json()] == [owner["id"]]
+
+    found_by_phone = client.get("/api/v1/owners", params={"search": "900 111"})
+    assert [item["id"] for item in found_by_phone.json()] == [owner["id"]]
 
     updated = client.patch(
         f"/api/v1/owners/{owner['id']}", json={"address": "г. Владимир, ул. Ленина, 1"}
@@ -168,7 +201,7 @@ def test_pets_validation_filters_and_delete_rules(client: TestClient):
 
     filtered = client.get(
         "/api/v1/pets",
-        params={"owner_id": owner["id"], "species": "кот", "search": "Барс"},
+        params={"owner_id": owner["id"], "species": "кот", "search": "барс"},
     )
     assert filtered.status_code == 200
     assert [item["id"] for item in filtered.json()] == [pet["id"]]
@@ -263,13 +296,16 @@ def test_appointments_business_rules_and_statuses(client: TestClient):
     assert [item["id"] for item in filtered.json()] == [second["id"]]
 
 
-def test_medical_record_completes_appointment_and_checks_links(client: TestClient):
+def test_medical_record_completes_appointment_and_checks_links(
+    client: TestClient, monkeypatch
+):
+    fix_clock(monkeypatch)
     owner = create_owner(client)
     pet = create_pet(client, owner["id"])
     other_pet = create_pet(client, owner["id"], name="Мурка")
     employee = create_employee(client)
     appointment = create_appointment(
-        client, pet["id"], employee["id"], future(hour=11)
+        client, pet["id"], employee["id"], "2026-12-26T11:00:00"
     )
 
     record = client.post(
@@ -284,7 +320,7 @@ def test_medical_record_completes_appointment_and_checks_links(client: TestClien
         },
     )
     assert record.status_code == 201, record.text
-    assert record.json()["visit_date"] == datetime.now().date().isoformat()
+    assert record.json()["visit_date"] == "2026-12-26"
 
     appointment_after = client.get(f"/api/v1/appointments/{appointment['id']}")
     assert appointment_after.json()["status"] == "завершён"
@@ -304,7 +340,7 @@ def test_medical_record_completes_appointment_and_checks_links(client: TestClien
     assert blocked_delete.status_code == 409
 
     second_appointment = create_appointment(
-        client, pet["id"], employee["id"], future(hour=13)
+        client, pet["id"], employee["id"], "2026-12-26T13:00:00"
     )
     mismatch = client.post(
         "/api/v1/medical-records",
@@ -317,7 +353,7 @@ def test_medical_record_completes_appointment_and_checks_links(client: TestClien
     assert mismatch.status_code == 400
 
     cancelled_appointment = create_appointment(
-        client, pet["id"], employee["id"], future(hour=15)
+        client, pet["id"], employee["id"], "2026-12-26T15:00:00"
     )
     client.patch(
         f"/api/v1/appointments/{cancelled_appointment['id']}/status",
@@ -344,6 +380,73 @@ def test_medical_record_completes_appointment_and_checks_links(client: TestClien
     assert client.delete(f"/api/v1/appointments/{appointment['id']}").status_code == 204
 
 
+def test_future_appointment_medical_record_and_timezone_validation(
+    client: TestClient, monkeypatch
+):
+    fix_clock(monkeypatch)
+    owner = create_owner(client)
+    pet = create_pet(client, owner["id"])
+    employee = create_employee(client)
+
+    # Время с часовым поясом отклоняется схемой, а не падает с ошибкой 500.
+    for value in ("2026-12-28T10:00:00Z", "2026-12-28T10:00:00+03:00"):
+        bad_time = client.post(
+            "/api/v1/appointments",
+            json={
+                "pet_id": pet["id"],
+                "employee_id": employee["id"],
+                "scheduled_at": value,
+            },
+        )
+        assert bad_time.status_code == 422, bad_time.text
+        assert "без часового пояса" in bad_time.text
+
+    future_appointment = create_appointment(
+        client, pet["id"], employee["id"], "2026-12-28T10:00:00"
+    )
+
+    patch_bad_time = client.patch(
+        f"/api/v1/appointments/{future_appointment['id']}",
+        json={"scheduled_at": "2026-12-28T11:00:00Z"},
+    )
+    assert patch_bad_time.status_code == 422
+
+    # На 26.12 приём на 28.12 ещё не наступил: карту создать нельзя,
+    # статус приёма остаётся прежним.
+    early_record = client.post(
+        "/api/v1/medical-records",
+        json={
+            "pet_id": pet["id"],
+            "employee_id": employee["id"],
+            "appointment_id": future_appointment["id"],
+            "diagnosis": "Попытка закрыть будущий приём",
+        },
+    )
+    assert early_record.status_code == 400, early_record.text
+    assert "будущую дату" in early_record.json()["detail"]
+    after_reject = client.get(f"/api/v1/appointments/{future_appointment['id']}")
+    assert after_reject.json()["status"] == "запланирован"
+
+    # После переноса на сегодняшнюю дату карта создаётся и приём завершается.
+    moved = client.patch(
+        f"/api/v1/appointments/{future_appointment['id']}",
+        json={"scheduled_at": "2026-12-26T12:00:00"},
+    )
+    assert moved.status_code == 200
+    today_record = client.post(
+        "/api/v1/medical-records",
+        json={
+            "pet_id": pet["id"],
+            "employee_id": employee["id"],
+            "appointment_id": future_appointment["id"],
+            "diagnosis": "Отит наружного уха",
+        },
+    )
+    assert today_record.status_code == 201, today_record.text
+    after_record = client.get(f"/api/v1/appointments/{future_appointment['id']}")
+    assert after_record.json()["status"] == "завершён"
+
+
 def test_supplies_movements_low_stock_and_delete_rules(client: TestClient):
     created = client.post(
         "/api/v1/supplies",
@@ -358,6 +461,16 @@ def test_supplies_movements_low_stock_and_delete_rules(client: TestClient):
     assert created.status_code == 201
     supply = created.json()
     assert supply["is_low_stock"] is False
+
+    found = client.get("/api/v1/supplies", params={"search": "вакцина"})
+    assert found.status_code == 200
+    assert [item["id"] for item in found.json()] == [supply["id"]]
+
+    # Начальный остаток создаётся в репозитории вместе с движением «приход».
+    initial_movements = client.get(f"/api/v1/supplies/{supply['id']}/movements")
+    assert len(initial_movements.json()) == 1
+    assert initial_movements.json()[0]["movement_type"] == "приход"
+    assert initial_movements.json()[0]["comment"] == "Начальный остаток"
 
     received = client.post(
         f"/api/v1/supplies/{supply['id']}/receive",
@@ -418,6 +531,10 @@ def test_supplies_movements_low_stock_and_delete_rules(client: TestClient):
 
 def test_payroll_calculation_payment_and_restrictions(client: TestClient):
     employee = create_employee(client)
+
+    found = client.get("/api/v1/employees", params={"search": "петров"})
+    assert found.status_code == 200
+    assert [item["id"] for item in found.json()] == [employee["id"]]
 
     created = client.post(
         "/api/v1/payrolls",

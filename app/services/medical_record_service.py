@@ -70,6 +70,11 @@ class MedicalRecordService:
                 raise BusinessRuleError(
                     "Сотрудник не совпадает с врачом в записи на приём"
                 )
+            if appointment.scheduled_at.date() > date.today():
+                raise BusinessRuleError(
+                    "Нельзя создать медицинскую карту по приёму, "
+                    "назначенному на будущую дату"
+                )
             if appointment.status == "отменён":
                 raise BusinessRuleError(
                     "Нельзя создать медицинскую карту по отменённой записи"

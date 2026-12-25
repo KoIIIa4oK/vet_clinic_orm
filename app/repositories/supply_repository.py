@@ -28,11 +28,17 @@ class SupplyRepository:
         limit: int = 100,
     ) -> list[Supply]:
         stmt = select(Supply).order_by(Supply.id)
-        if search:
-            stmt = stmt.where(Supply.name.ilike(f"%{search.strip()}%"))
         if low_stock:
             stmt = stmt.where(Supply.quantity <= Supply.min_quantity)
-        return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+        needle = (search or "").strip().casefold()
+        if not needle:
+            return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+
+        # Регистронезависимый поиск по кириллице выполняется в Python,
+        # поскольку SQLite LIKE/lower() не работают с регистром кириллицы.
+        supplies = list(self.session.scalars(stmt).all())
+        filtered = [supply for supply in supplies if needle in supply.name.casefold()]
+        return filtered[skip:skip + limit]
 
     def get_movements(self, supply_id: int) -> list[SupplyMovement]:
         stmt = (
@@ -78,7 +84,18 @@ class SupplyRepository:
             price=price,
         )
         self.session.add(supply)
+        self.session.flush()
+        if quantity > 0:
+            self.session.add(
+                SupplyMovement(
+                    supply_id=supply.id,
+                    movement_type="приход",
+                    quantity=quantity,
+                    comment="Начальный остаток",
+                )
+            )
         self.session.commit()
+        self.session.refresh(supply)
         return supply
 
     def receive(self, supply_id: int, quantity: float, comment: str | None = None) -> Supply | None:
