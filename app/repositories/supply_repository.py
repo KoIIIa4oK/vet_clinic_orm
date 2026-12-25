@@ -20,6 +20,48 @@ class SupplyRepository:
         stmt = select(Supply).where(Supply.quantity <= Supply.min_quantity)
         return list(self.session.scalars(stmt).all())
 
+    def get_filtered(
+        self,
+        search: str | None = None,
+        low_stock: bool = False,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> list[Supply]:
+        stmt = select(Supply).order_by(Supply.id)
+        if search:
+            stmt = stmt.where(Supply.name.ilike(f"%{search.strip()}%"))
+        if low_stock:
+            stmt = stmt.where(Supply.quantity <= Supply.min_quantity)
+        return list(self.session.scalars(stmt.offset(skip).limit(limit)).all())
+
+    def get_movements(self, supply_id: int) -> list[SupplyMovement]:
+        stmt = (
+            select(SupplyMovement)
+            .where(SupplyMovement.supply_id == supply_id)
+            .order_by(SupplyMovement.moved_at.desc(), SupplyMovement.id.desc())
+        )
+        return list(self.session.scalars(stmt).all())
+
+    def has_movements(self, supply_id: int) -> bool:
+        stmt = (
+            select(SupplyMovement.id)
+            .where(SupplyMovement.supply_id == supply_id)
+            .limit(1)
+        )
+        return self.session.scalar(stmt) is not None
+
+    def update(self, supply: Supply, **fields) -> Supply:
+        for name, value in fields.items():
+            if hasattr(supply, name):
+                setattr(supply, name, value)
+        self.session.commit()
+        self.session.refresh(supply)
+        return supply
+
+    def delete(self, supply: Supply) -> None:
+        self.session.delete(supply)
+        self.session.commit()
+
     def add(
         self,
         name: str,
@@ -44,6 +86,8 @@ class SupplyRepository:
         supply = self.get_by_id(supply_id)
         if supply is None:
             return None
+        if quantity <= 0:
+            raise ValueError("Количество должно быть больше нуля")
 
         supply.quantity += quantity
         self.session.add(
@@ -62,6 +106,8 @@ class SupplyRepository:
         supply = self.get_by_id(supply_id)
         if supply is None:
             return None
+        if quantity <= 0:
+            raise ValueError("Количество должно быть больше нуля")
         if supply.quantity < quantity:
             raise ValueError("На складе недостаточно товара")
 
