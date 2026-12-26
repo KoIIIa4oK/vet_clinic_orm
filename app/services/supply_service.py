@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models import Supply
+from app.models import Supply, SupplyMovement
 from app.repositories import SupplyRepository
 from app.schemas.supply import SupplyCreate, SupplyMovementCreate, SupplyUpdate
 from app.services.exceptions import (

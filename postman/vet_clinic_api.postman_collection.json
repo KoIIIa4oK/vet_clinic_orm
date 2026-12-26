@@ -1,13 +1,40 @@
 {
   "info": {
     "name": "Vet Clinic API — лабораторная работа №5",
-    "description": "Коллекция запросов к REST API ветеринарной клиники (FastAPI + SQLAlchemy). Переменная base_url по умолчанию: http://127.0.0.1:8000",
+    "description": "Коллекция запросов к REST API ветеринарной клиники (FastAPI + SQLAlchemy). Переменная base_url по умолчанию: http://127.0.0.1:8000. Pre-request скрипт автоматически подставляет ближайшее будущее время на сегодняшнюю дату.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "base_url",
       "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Ближайшее будущее время на сегодняшнюю дату (локальное время без часового пояса).",
+          "const now = new Date();",
+          "const pad = (n) => String(n).padStart(2, '0');",
+          "const fmt = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;",
+          "const base = new Date(now.getTime());",
+          "base.setSeconds(0, 0);",
+          "base.setMinutes(Math.ceil((base.getMinutes() + 30) / 15) * 15);",
+          "if (base.getDate() !== now.getDate()) {",
+          "    base.setTime(now.getTime());",
+          "    base.setHours(23, 20, 0, 0);",
+          "}",
+          "const endOfDay = (h, m) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0).getTime();",
+          "const conflict = new Date(Math.min(base.getTime() + 20 * 60000, endOfDay(23, 50)));",
+          "const moved = new Date(Math.min(base.getTime() + 40 * 60000, endOfDay(23, 59)));",
+          "pm.collectionVariables.set('appointment_at', fmt(base));",
+          "pm.collectionVariables.set('conflict_at', fmt(conflict));",
+          "pm.collectionVariables.set('moved_at', fmt(moved));"
+        ]
+      }
     }
   ],
   "item": [
@@ -553,7 +580,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pet_id\": 1,\n  \"employee_id\": 1,\n  \"scheduled_at\": \"2026-12-26T10:00:00\",\n  \"comment\": \"Первичный осмотр\"\n}",
+              "raw": "{\n  \"pet_id\": 1,\n  \"employee_id\": 1,\n  \"scheduled_at\": \"{{appointment_at}}\",\n  \"comment\": \"Первичный осмотр\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -587,7 +614,7 @@
             "description": "Ожидается 409: интервал между приёмами одного врача должен быть не менее 30 минут.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pet_id\": 1,\n  \"employee_id\": 1,\n  \"scheduled_at\": \"2026-12-26T10:20:00\",\n  \"comment\": \"Попытка записать на занятое время\"\n}",
+              "raw": "{\n  \"pet_id\": 1,\n  \"employee_id\": 1,\n  \"scheduled_at\": \"{{conflict_at}}\",\n  \"comment\": \"Попытка записать на занятое время\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -643,7 +670,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"scheduled_at\": \"2026-12-26T11:00:00\"\n}",
+              "raw": "{\n  \"scheduled_at\": \"{{moved_at}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
